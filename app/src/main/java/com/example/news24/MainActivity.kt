@@ -1,227 +1,83 @@
 package com.example.news24
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.widget.EditText
-import android.widget.Toast
+import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.browser.customtabs.CustomTabsIntent
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
-import com.android.volley.Response
-import com.android.volley.toolbox.JsonObjectRequest
-import com.blogspot.atifsoftwares.animatoolib.Animatoo
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.example.news24.NewsViewModel.Screen
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 
-const val API_KEY = ApiKeyCredential.API_KEY
-lateinit var rvNews : RecyclerView
-private lateinit var rvAdapter : NewsListAdapter
-private lateinit var etCountry : EditText
-private lateinit var etCategory : EditText
-private lateinit var fabSearch : FloatingActionButton
-class MainActivity : AppCompatActivity(), NewsItemClicked {
+class MainActivity : AppCompatActivity() {
+    private lateinit var model: NewsViewModel
+    private val adapter = NewsAdapter(::open, ::share)
+    private val list by lazy { findViewById<RecyclerView>(R.id.list) }
+    private val refresh by lazy { findViewById<SwipeRefreshLayout>(R.id.refresh) }
+    private val message by lazy { findViewById<TextView>(R.id.message) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        rvNews = findViewById(R.id.rvNews)
-        fabSearch = findViewById(R.id.fabSearch)
-        fabSearch.setOnClickListener {
-            loadData()
-        }
-        rvNews.layoutManager = LinearLayoutManager(this)
-        val url = "https://newsapi.org/v2/top-headlines?country=in&category=technology&apiKey=${API_KEY}"
-        fetchData(url)
-        rvAdapter = NewsListAdapter( this)
-        rvNews.adapter = rvAdapter
+        model = ViewModelProvider(this).get(NewsViewModel::class.java)
+        list.adapter = adapter
+        refresh.setOnRefreshListener { model.load() }
+        refresh.setColorSchemeResources(R.color.accent)
+        showCountries()
+        showCategories()
+        model.screen.observe(this, ::render)
     }
 
-    private fun fetchData(url: String) {
-        //volley library
-
-        //making a request
-        val jsonObjectRequest = object: JsonObjectRequest(
-            Method.GET,
-            url,
-            null,
-            Response.Listener {
-                val newsJsonArray = it.getJSONArray("articles")
-                val newsArray = ArrayList<News>()
-                for(i in 0 until newsJsonArray.length()) {
-                    val newsJsonObject = newsJsonArray.getJSONObject(i)
-                    val news = News(
-                        newsJsonObject.getJSONObject("source").getString("name"),
-                        newsJsonObject.getString("author"),
-                        newsJsonObject.getString("title"),
-                        newsJsonObject.getString("description"),
-                        newsJsonObject.getString("url"),
-                        newsJsonObject.getString("urlToImage"),
-                        newsJsonObject.getString("publishedAt"),
-                        newsJsonObject.getString("content")
-                    )
-                    newsArray.add(news)
-                }
-
-                rvAdapter.updateNews(newsArray)
-            },
-            Response.ErrorListener {
-            }
-
-        ) {
-            override fun getHeaders(): MutableMap<String, String> {
-                val headers = HashMap<String, String>()
-                headers["User-Agent"] = "Mozilla/5.0"
-                return headers
-            }
-        }
-        MySingleton.getInstance(this).addToRequestQueue(jsonObjectRequest)
-    }
-
-    override fun onItemClick(item: News) {
-        val builder = CustomTabsIntent.Builder()
-        val customTabsIntent = builder.build()
-        customTabsIntent.launchUrl(this, Uri.parse(item.url))
-        Animatoo.animateSlideUp(this)
-    }
-    private fun loadData(){
-        etCountry = findViewById(R.id.etCountry)
-        etCategory = findViewById(R.id.etCategory)
-        rvNews = findViewById(R.id.rvNews)
-
-        val countryList = countryList()
-        val categories = categoryList()
-        val country = etCountry.text.toString().trim().replace(" ","", ignoreCase = true).uppercase()
-        val category = etCategory.text.toString().trim().replace(" ","", ignoreCase = true).lowercase()
-
-        if(country.isEmpty() && category.isEmpty()){
-            rvNews.layoutManager = LinearLayoutManager(this)
-            val url = "https://newsapi.org/v2/top-headlines?country=in&category=technology&apiKey=${API_KEY}"
-            fetchData(url)
-            rvAdapter = NewsListAdapter( this)
-            rvNews.adapter = rvAdapter
-        }
-        else if(country.isNotEmpty() and category.isEmpty()){
-            for(key in  countryList.keys){
-                val keyFormat = key.replace(" ","", ignoreCase = true).uppercase()
-                val cnt = countryList[key]
-                if(country == keyFormat){
-                    rvNews.layoutManager = LinearLayoutManager(this)
-                    val url = "https://newsapi.org/v2/top-headlines?country=$cnt&category=technology&apiKey=${API_KEY}"
-                    fetchData(url)
-                    rvAdapter = NewsListAdapter( this)
-                    rvNews.adapter = rvAdapter
-                }
-            }
-        }else if(country.isEmpty() and category.isNotEmpty()){
-            for(catG in categories){
-                if(category == catG){
-                    rvNews.layoutManager = LinearLayoutManager(this)
-                    val url = "https://newsapi.org/v2/top-headlines?country=in&category=$category&apiKey=${API_KEY}"
-                    fetchData(url)
-                    rvAdapter = NewsListAdapter( this)
-                    rvNews.adapter = rvAdapter
-                }
-            }
-        }else if(country.isNotEmpty() and category.isNotEmpty()){
-            for(key in  countryList.keys){
-                val keyFormat = key.replace(" ","", ignoreCase = true).uppercase()
-                val cnt = countryList[key]
-                for(catG in categories){
-                    if(country == keyFormat && category == catG){
-                        rvNews.layoutManager = LinearLayoutManager(this)
-                        val url = "https://newsapi.org/v2/top-headlines?country=$cnt&category=$category&apiKey=${API_KEY}"
-                        fetchData(url)
-                        rvAdapter = NewsListAdapter( this)
-                        rvNews.adapter = rvAdapter
-                    }
-                }
-            }
-        }
-        else {
-            for (key in countryList.keys) {
-                val keyFormat = key.replace(" ", "", ignoreCase = true).uppercase()
-                if (keyFormat != country) {
-                    Toast.makeText(this@MainActivity,
-                        "$country not in the list",
-                        Toast.LENGTH_SHORT).show()
-                }
-            }
-            for(catG in categories){
-                if(catG != category){
-                    Toast.makeText(this@MainActivity,
-                        "$category not in the list",
-                        Toast.LENGTH_SHORT).show()
-                }
-            }
+    private fun showCountries() = findViewById<AutoCompleteTextView>(R.id.country).run {
+        setText(model.country.name, false)
+        setAdapter(ArrayAdapter(this@MainActivity, R.layout.country_item, COUNTRIES))
+        setOnItemClickListener { menu, _, position, _ ->
+            model.choose(newCountry = menu.getItemAtPosition(position) as Country)
         }
     }
 
-    private fun countryList(): MutableMap<String, String>{
-        val cMap = mutableMapOf<String, String>()
-        cMap["UNITED ARAB EMIRATES"] = "ae"
-        cMap["ARGENTINA"] = "ar"
-        cMap["AUSTRIA"] = "at"
-        cMap["AUSTRALIA"] = "au"
-        cMap["BELGIUM"] = "be"
-        cMap["BULGARIA"] = "bg"
-        cMap["BRAZIL"] = "br"
-        cMap["CANADA"] = "ca"
-        cMap["SWITZERLAND"] = "ch"
-        cMap["CHINA"] = "cn"
-        cMap["COLOMBIA"] = "co"
-        cMap["CUBA"] = "cu"
-        cMap["CZECH REPUBLIC"] = "cz"
-        cMap["GERMANY"] = "de"
-        cMap["EGYPT"] = "eg"
-        cMap["FRANCE"] = "fr"
-        cMap["UNITED KINGDOM"] = "gb"
-        cMap["GREECE"] = "gr"
-        cMap["HONG KONG"] = "hk"
-        cMap["HUNGARY"] = "hu"
-        cMap["INDONESIA"] = "id"
-        cMap["IRELAND"] = "ie"
-        cMap["ISRAEL"] = "il"
-        cMap["INDIA"] = "in"
-        cMap["ITALY"] = "it"
-        cMap["JAPAN"] = "jp"
-        cMap["SOUTH KOREA"] = "kr"
-        cMap["LITHUANIA"] = "lt"
-        cMap["LATVIA"] = "lv"
-        cMap["MOROCCO"] = "ma"
-        cMap["MEXICO"] = "mx"
-        cMap["MALAYSIA"] = "my"
-        cMap["NIGERIA"] = "ng"
-        cMap["NETHERLANDS"] = "nl"
-        cMap["NORWAY"] = "no"
-        cMap["NEW ZEALAND"] = "nz"
-        cMap["PHILIPPINES"] = "ph"
-        cMap["POLAND"] = "pl"
-        cMap["PORTUGAL"] = "pt"
-        cMap["ROMANIA"] = "ro"
-        cMap["SERBIA"] = "rs"
-        cMap["RUSSIA"] = "ru"
-        cMap["SAUDI ARABIA"] = "sa"
-        cMap["SWEDEN"] = "se"
-        cMap["SINGAPORE"] = "sg"
-        cMap["SLOVENIA"] = "si"
-        cMap["SLOVAKIA"] = "sk"
-        cMap["THAILAND"] = "th"
-        cMap["TURKEY"] = "tr"
-        cMap["TAIWAN"] = "tw"
-        cMap["UKRAINE"] = "ua"
-        cMap["UNITED STATES OF AMERICA"] = "us"
-        cMap["VENEZUELA"] = "ve"
-        cMap["SOUTH AFRICA"] = "za"
-        return cMap
+    private fun showCategories() {
+        val group = findViewById<ChipGroup>(R.id.categories)
+        Category.values().forEach { category ->
+            val chip = layoutInflater.inflate(R.layout.category_chip, group, false) as Chip
+            chip.id = View.generateViewId()
+            chip.setText(category.label)
+            chip.isSaveEnabled = false
+            group.addView(chip)
+            chip.isChecked = category == model.category
+            chip.setOnClickListener { model.choose(newCategory = category) }
+        }
     }
-    private fun categoryList() :MutableList<String>{
-        val catList = mutableListOf<String>()
-        catList.add("business")
-        catList.add("entertainment")
-        catList.add("general")
-        catList.add("health")
-        catList.add("science")
-        catList.add("sports")
-        catList.add("technology")
-        return catList
+
+    private fun render(screen: Screen) {
+        refresh.isRefreshing = screen == Screen.Loading
+        message.visibility = if (screen is Screen.Message) View.VISIBLE else View.GONE
+        when (screen) {
+            is Screen.Message -> {
+                message.setText(screen.text)
+                adapter.show(emptyList())
+            }
+            is Screen.Showing -> {
+                adapter.show(screen.news)
+                list.scrollToPosition(0)
+            }
+            Screen.Loading -> Unit
+        }
+    }
+
+    private fun open(news: News) =
+        CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(this, Uri.parse(news.url))
+
+    private fun share(news: News) {
+        val text = getString(R.string.share_text, news.title, news.url)
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        startActivity(Intent.createChooser(send, getString(R.string.share_title)))
     }
 }
