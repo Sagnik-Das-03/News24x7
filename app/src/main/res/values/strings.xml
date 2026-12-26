@@ -1,7 +1,18 @@
 <resources>
     <string name="app_name">News24x7</string>
-    <string name="Source">Source :</string>
-    <string name="Author">Author :</string>
-    <string name="Country">Country</string>
-    <string name="Category">Category</string>
+    <string name="country">Country</string>
+    <string name="technology">Technology</string>
+    <string name="business">Business</string>
+    <string name="sports">Sports</string>
+    <string name="entertainment">Entertainment</string>
+    <string name="science">Science</string>
+    <string name="health">Health</string>
+    <string name="general">General</string>
+    <string name="source_time">%1$s · %2$s</string>
+    <string name="share_title">Share this article</string>
+    <string name="share_text">%1$s\n%2$s</string>
+    <string name="failed">Couldn\'t load the news. Pull down to try again.</string>
+    <string name="no_news">No news found here. Try another category.</string>
+    <string name="limit">The free news service has reached its daily limit. Try again tomorrow.</string>
+    <string name="no_key">Add NEWS_API_KEY to local.properties to load the news.</string>
 </resources>

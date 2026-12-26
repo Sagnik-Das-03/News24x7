@@ -1,179 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/news_Item_layout"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:layout_marginTop="14dp"
+    app:cardCornerRadius="22dp"
+    app:cardElevation="0dp">
 
-    <soup.neumorphism.NeumorphCardView
-        android:id="@+id/news_card"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_constraintBottom_toBottomOf="@id/news_card"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:neumorph_shadowColorDark="@color/shadowd"
-        app:neumorph_shadowColorLight="@color/shadowl"
-        app:neumorph_shapeType="flat">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <ImageView
+            android:id="@+id/image"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/bgNews"
-            app:layout_constraintBottom_toBottomOf="@id/news_card"
-            app:layout_constraintEnd_toEndOf="@id/news_card"
-            app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintStart_toStartOf="@id/news_card"
-            app:layout_constraintTop_toTopOf="@id/news_card"
-            app:layout_constraintVertical_bias="0.0">
+            android:layout_height="190dp"
+            android:background="@color/soft"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:paddingStart="18dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="6dp">
 
             <TextView
-                android:id="@+id/tvSrc"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="5dp"
-                android:text="@string/Source"
-                android:textColor="@color/tvColor"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <TextView
-                android:id="@+id/tvName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:textColor="@color/tvColor2"
-                android:textStyle="bold|italic"
-                app:layout_constraintBottom_toBottomOf="@+id/tvSrc"
-                app:layout_constraintStart_toEndOf="@+id/tvSrc"
-                app:layout_constraintTop_toTopOf="@+id/tvSrc" />
-
-            <TextView
-                android:id="@+id/tvAuth"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="5dp"
-                android:text="@string/Author"
-                android:textColor="@color/tvColor"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tvSrc" />
-
-            <TextView
-                android:id="@+id/tvAuthor"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:textColor="@color/tvColor2"
-                android:textStyle="bold|italic"
-                app:layout_constraintBottom_toBottomOf="@+id/tvAuth"
-                app:layout_constraintStart_toEndOf="@+id/tvAuth"
-                app:layout_constraintTop_toTopOf="@+id/tvAuth" />
-
-            <TextView
-                android:id="@+id/tvTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-condensed"
-                android:maxLines="2"
-                android:paddingStart="10dp"
-                android:paddingEnd="5dp"
-                android:text="Text"
-                android:textAlignment="textStart"
-                android:textColor="@color/tvColor3"
-                android:textSize="20sp"
-                android:textStyle="bold|italic"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/ivImage" />
-
-            <ImageView
-                android:id="@+id/ivImage"
+                android:id="@+id/source"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="8dp"
-                android:layout_marginBottom="16dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:scaleType="fitCenter"
-                app:layout_constraintBottom_toTopOf="@+id/tvTitle"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="1.0"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tvAuth"
-                tools:srcCompat="@tools:sample/avatars" />
-
-            <TextView
-                android:id="@+id/tvDescription"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_weight="1"
                 android:ellipsize="end"
-                android:maxLines="3"
-                android:paddingStart="10dp"
-                android:paddingEnd="5dp"
-                android:text="TextView"
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold|italic"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tvTitle" />
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceCaption"
+                android:textColor="@color/accent_text"
+                android:textStyle="bold"
+                tools:text="BusinessLine · 2 hours ago" />
 
-            <TextView
-                android:id="@+id/tvPublishedAt"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="5dp"
-                android:text="TextView"
-                android:textAlignment="textStart"
-                android:textColor="@color/tvColor4"
-                android:textSize="12sp"
-                android:textStyle="bold|italic"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tvContent" />
+            <ImageButton
+                android:id="@+id/share"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/share_title"
+                android:src="@drawable/ic_share"
+                app:tint="?android:attr/textColorSecondary" />
+        </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvContent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:ellipsize="end"
-                android:maxLines="5"
-                android:text="TextView"
-                android:visibility="gone"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tvDescription"
-                tools:visibility="gone" />
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:paddingHorizontal="18dp"
+            android:textAppearance="?attr/textAppearanceSubtitle1"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            tools:text="A headline that runs over two lines or so" />
 
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/fabShare"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_margin="10dp"
-                android:clickable="true"
-                android:onClick="fabClick"
-                android:paddingBottom="10dp"
-                app:backgroundTint="@color/fabShare"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tvPublishedAt"
-                app:rippleColor="@color/ripple"
-                app:srcCompat="@android:drawable/ic_menu_share"
-                tools:ignore="SpeakableTextPresentCheck" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </soup.neumorphism.NeumorphCardView>
+        <TextView
+            android:id="@+id/description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="6dp"
+            android:textAppearance="?attr/textAppearanceBody2"
+            android:textColor="?android:attr/textColorSecondary"
+            tools:text="What the article is about" />
 
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="18dp" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
